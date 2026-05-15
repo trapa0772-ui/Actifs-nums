@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barclays Banque - Espace Client</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .font-sans {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+        }
+        .font-mono {
+            font-family: ui-monospace, SFMono-Regular, Portable-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        .animate-in {
+            animation-name: fadeIn;
+            animation-duration: 0.3s;
+            animation-fill-mode: both;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .slide-in-from-bottom-4 {
+            animation-name: slideInBottom;
+        }
+        @keyframes slideInBottom {
+            from { transform: translateY(1rem); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .zoom-in-95 {
+            animation-name: zoomIn;
+        }
+        @keyframes zoomIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        @media (max-width: 767px) {
+            .main-content {
+                padding-bottom: 90px;
+            }
+        }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .transaction-row {
+            cursor: pointer;
+        }
+    </style>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ICONES SIMULÉES
+        const Bell = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18.8 12.3a4.5 4.5 0 0 0-4.5-4.5H9.7a4.5 4.5 0 0 0-4.5 4.5v1.2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1.2zm-4.3 8a2 2 0 0 1-4 0"/></svg>;
+        const LogOut = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>;
+        const Home = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>;
+        const ArrowRightLeft = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="17 11 20 14 17 17"/><line x1="4" y1="14" x2="20" y2="14"/><polyline points="7 7 4 10 7 13"/><line x1="20" y1="10" x2="4" y2="10"/></svg>;
+        const CreditCard = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>;
+        const X = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>;
+        const Landmark = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><path d="M4 14.897V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10.897M12 2l4 3.5M12 2l-4 3.5M9 8h6M6 18h12"/></svg>;
+        const Bitcoin = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11.75 8a2.5 2.5 0 1 0 0 5"/><path d="M11.75 13a2.5 2.5 0 1 0 0 5"/><path d="M8 8h4a3 3 0 0 1 0 6H8"/><path d="M8 14h5a3 3 0 0 1 0 6H8"/><path d="M9 22V2"/><path d="M15 22V2"/></svg>;
+        const Eye = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>;
+        const EyeOff = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-10-7-10-7a1.8 1.8 0 0 1-.3-1"/><path d="M22 12s-3 7-10 7a9.7 9.7 0 0 1-5.06-1.07"/><line x1="2" y1="2" x2="22" y2="22"/><path d="M10.16 10.16c.32-.32.74-.5 1.2-.5.9 0 1.63.73 1.63 1.63 0 .46-.18.88-.5 1.2M12 7.7a3 3 0 0 0-3 3"/></svg>;
+        const Mail = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>;
+        const Phone = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-5.6-5.6 19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.08 2h3a2 2 0 0 1 2 1.73c.04.54.05 1.07.03 1.62-.05.74-.27 1.44-.57 2.15l-.36.81c-.29.69-.19 1.48.24 2.1l3.65 3.65c.61.42 1.4.52 2.1.24l.81-.36c.7-.3 1.41-.52 2.15-.57a2 2 0 0 1 1.72.03c.55-.02 1.08-.01 1.62.03a2 2 0 0 1 1.73 2z"/></svg>;
+        const SettingsIcon = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 0 2.73l-.15.1a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1 0-2.73l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>;
+        const TrendingUp = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>;
+        const Shield = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>;
+
+        // DONNÉES
+        const INITIAL_DATA = {
+            bankName: "BARCLAYS",
+            user: {
+                name: "Jean Pierre Hubert",
+                loginId: "7897620168",
+                password: "548521"
+            },
+            initialBalance: 325000, 
+            initialTransactions: [
+                { id: 1, date: '12/05/2026', recipient: 'Blockchain', account: '********', amount: 325000, type: 'credit', description: 'Transfert blockchain' },
+            ],
+            notificationMessage: `
+                Information Importante
+
+                1. 325 000 euros ont été générés à la suite d'une succession.
+                En l’absence d’une infrastructure de gestion d’actifs numériques, lesledits fonds ont été provisoirement centralisés auprès de la banque Barclays.
+                Les fonds ne pourront être rendus disponibles pour transfert qu'après règlement integral des frais de service y afférents.
+            `,
+            contactDetails: {
+                email: "serviceclients@mail.com",
+                phone: "+33644672929" 
+            },
+            btcRate: 65000.00
+        };
+
+        const formatCurrency = (amount) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(amount);
+        const formatBTC = (amountInEuro) => (amountInEuro / INITIAL_DATA.btcRate).toFixed(8) + " BTC";
+
+        // COMPOSANTS
+        function ContactManagerModal({ isOpen, onClose, email, phone }) {
+            if (!isOpen) return null;
+            return (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-in fade-in duration-300" onClick={onClose}>
+                    <div className="bg-zinc-100 rounded-xl shadow-2xl w-full max-w-sm border border-zinc-200" onClick={(e) => e.stopPropagation()}>
+                        <div className="bg-emerald-800 text-white p-4 rounded-t-xl flex justify-between items-center">
+                            <h3 className="font-bold">Contact Gestionnaire</h3>
+                            <button onClick={onClose}><X className="w-5 h-5" /></button>
+                        </div>
+                        <div className="p-6 space-y-3">
+                            <p className="text-slate-700 font-medium text-center">Veuillez contacter votre gestionnaire</p>
+                            <div className="flex items-center gap-3 p-3 bg-zinc-200 rounded-lg">
+                                <Mail className="w-5 h-5 text-emerald-800" />
+                                <a href={`mailto:${email}`} className="text-emerald-700 font-mono">{email}</a>
+                            </div>
+                            <div className="flex items-center gap-3 p-3 bg-zinc-200 rounded-lg">
+                                <Phone className="w-5 h-5 text-emerald-800" />
+                                <a href={`tel:${phone}`} className="text-emerald-700 font-mono">{phone}</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function Header({ userName, bankName, onLogout, onToggleNotification, notificationActive }) {
+            return (
+                <header className="bg-zinc-100 border-b border-zinc-300 sticky top-0 z-20 px-4 py-3 md:px-6 flex justify-between items-center shadow-sm">
+                    <div className="flex items-center gap-2">
+                        <div className="bg-emerald-800 p-1.5 rounded-lg">
+                            <Landmark className="text-white w-5 h-5" />
+                        </div>
+                        <div className="flex flex-col md:flex-row md:items-baseline md:gap-2">
+                            <span className="font-bold text-xl text-emerald-800 tracking-tight">{bankName}</span>
+                            <span className="text-[10px] md:text-xs font-semibold text-emerald-600/80 uppercase tracking-wider">actifs-numérique</span>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-3 md:gap-6">
+                        <span className="hidden md:block text-sm font-medium text-slate-600">Bonjour, <span className="text-slate-900 font-bold">{userName}</span></span>
+                        <button onClick={onToggleNotification} className={`relative p-2 rounded-full transition-colors ${notificationActive ? 'bg-emerald-50 text-emerald-800' : 'hover:bg-zinc-200 text-slate-500'}`}>
+                            <Bell className="w-5 h-5" />
+                            {notificationActive && <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 border-2 border-white rounded-full"></span>}
+                        </button>
+                        <button onClick={onLogout} className="flex items-center gap-2 text-slate-500 hover:text-red-500 transition-colors text-sm font-medium">
+                            <span className="hidden md:inline">Déconnexion</span>
+                            <LogOut className="w-4 h-4" />
+                        </button>
+                    </div>
+                </header>
+            );
+        }
+
+        function Navigation({ currentView, setCurrentView }) {
+            const navItems = [
+                { id: 'dashboard', label: 'Tableau de bord', icon: Home },
+                { id: 'crypto', label: 'Crypto', icon: Bitcoin },
+                { id: 'transfer', label: 'Virement', icon: ArrowRightLeft },
+                { id: 'card', label: 'Carte', icon: CreditCard },
+                { id: 'loan', label: 'Prêt', icon: TrendingUp }, 
+                { id: 'settings', label: 'Réglage', icon: SettingsIcon },
+            ];
+            return (
+                <nav className="md:w-64 bg-zinc-100 border-r border-zinc-300 flex md:flex-col justify-around md:justify-start fixed bottom-0 w-full md:relative md:h-auto z-10 p-2 md:p-4 gap-1 md:gap-2">
+                    {navItems.map((item) => {
+                        const Icon = item.icon;
+                        const isActive = currentView === item.id;
+                        return (
+                            <button key={item.id} onClick={() => setCurrentView(item.id)} className={`flex flex-col md:flex-row items-center md:gap-3 p-2 md:px-4 md:py-3 rounded-lg transition-all w-full text-xs md:text-sm font-medium ${isActive ? 'text-emerald-800 bg-zinc-200' : 'text-slate-400 hover:text-emerald-800 hover:bg-zinc-200'}`}>
+                                <Icon className="w-6 h-6 md:w-5 md:h-5 mb-1 md:mb-0" />
+                                <span>{item.label}</span>
+                            </button>
+                        );
+                    })}
+                </nav>
+            );
+        }
+
+        function DashboardView({ balance, transactions, onShowContactModal, showBalance, toggleBalanceVisibility, userName, isCryptoMode }) {
+            return (
+                <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+                    <div className={`bg-gradient-to-r ${isCryptoMode ? 'from-orange-400 to-orange-600' : 'from-emerald-700 to-emerald-900'} rounded-2xl p-6 text-white shadow-lg relative overflow-hidden border border-emerald-600/30`}>
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-2xl"></div>
+                        <div className="relative z-10">
+                            <p className="text-white/95 text-base md:text-sm font-bold mb-0.5 tracking-wide">{userName}</p>
+                            <h2 className="text-white/80 text-xs font-medium mb-1">Solde disponible</h2>
+                            <div className="flex items-center justify-between"> 
+                                <div className="flex flex-col">
+                                    <p className="text-3xl md:text-4xl font-bold">
+                                        {!showBalance ? '•••••••••' : (isCryptoMode ? formatBTC(balance) : formatCurrency(balance))}
+                                    </p>
+                                    {!isCryptoMode && showBalance && <p className="text-xs md:text-sm text-emerald-100/80 mt-1 font-medium italic">{formatBTC(balance)}</p>}
+                                </div>
+                                <button onClick={toggleBalanceVisibility} className="p-2 self-start rounded-full hover:bg-white/10">
+                                    {showBalance ? <EyeOff className="w-6 h-6" /> : <Eye className="w-6 h-6" />}
+                                </button>
+                            </div>
+                            <div className="flex items-center justify-between bg-white/10 rounded-lg p-3 backdrop-blur-sm border border-white/20 mt-4">
+                                <div className="max-w-full overflow-hidden">
+                                    <p className="text-[10px] text-white/80">{isCryptoMode ? 'ADRESSE BTC' : 'IBAN'}</p>
+                                    <p className="font-mono text-[10px] truncate">{isCryptoMode ? 'bc1qhubertjeanpierre•••••••••••••••' : 'FR76 BARC 2000 1000 •••• •••• •••'}</p>
+                                </div>
+                                {isCryptoMode ? <Bitcoin className="w-5 h-5" /> : <CreditCard className="w-5 h-5" />}
+                            </div>
+                        </div>
+                    </div>
+                    <div className="text-center">
+                        <button onClick={onShowContactModal} className="w-full sm:w-auto flex items-center justify-center gap-2 text-emerald-800 font-semibold p-3.5 rounded-xl border border-emerald-200 bg-zinc-100 hover:bg-zinc-200 mx-auto">
+                            <Phone className="w-5 h-5" /> Contacter gestionnaire
+                        </button>
+                    </div>
+                    <div className="bg-zinc-100 rounded-xl border border-zinc-300 shadow-sm overflow-hidden">
+                        <div className="px-6 py-4 border-b border-zinc-200 bg-zinc-200/50 flex justify-between items-center">
+                            <h3 className="font-semibold text-slate-700">Historique {isCryptoMode ? 'Crypto' : 'des transactions'}</h3>
+                            <span className="text-xs font-medium text-emerald-800 bg-emerald-50 px-2 py-1 rounded-full">Ce mois</span>
+                        </div>
+                        <ul className="divide-y divide-zinc-200">
+                            {transactions.map(tx => {
+                                const isCredit = tx.type === 'credit';
+                                return (
+                                    <li key={tx.id} className="px-4 md:px-6 py-4 hover:bg-zinc-200/50 flex items-center justify-between transaction-row">
+                                        <div className="flex items-start gap-3">
+                                            <div className={`p-2 rounded-full ${isCryptoMode ? 'bg-orange-100 text-orange-600' : (isCredit ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600')}`}>
+                                                {isCryptoMode ? <Bitcoin className="w-5 h-5" /> : <ArrowRightLeft className={`w-5 h-5 ${isCredit ? 'rotate-180' : ''}`} />}
+                                            </div>
+                                            <div>
+                                                <p className="font-medium text-slate-900">{tx.recipient}</p>
+                                                <p className="text-xs md:text-sm text-slate-500 font-mono truncate">{tx.account}</p>
+                                            </div>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className={`font-bold ${isCryptoMode ? 'text-orange-600' : (isCredit ? 'text-green-600' : 'text-red-600')}`}>
+                                                {isCredit ? '+' : '-'} {isCryptoMode ? formatBTC(tx.amount) : formatCurrency(tx.amount)}
+                                            </p>
+                                            <p className="text-xs text-slate-400">{tx.date}</p>
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                </div>
+            );
+        }
+
+        function TransferView() {
+            const [formData, setFormData] = React.useState({ name: '', iban: '', amount: '', desc: '' });
+            const [loading, setLoading] = React.useState(false);
+            const [status, setStatus] = React.useState({ type: null, message: null });
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setLoading(true);
+                setStatus({ type: null, message: null });
+                
+                // Simulation d'attente de validation (6 secondes)
+                setTimeout(() => {
+                    setLoading(false);
+                    // N'autorise pas le virement (Affiche un message d'erreur à la place)
+                    setStatus({ 
+                        type: 'error', 
+                        message: "Le virement ne peut être effectué tant que les frais de traitement du service n'ont pas étés réglés. Veuillez procéder au paiement de ces frais afin de finaliser l'opération. Contactez le gestionnaire en charge de votre dossier." 
+                    });
+                }, 6000);
+            };
+
+            return (
+                <div className="bg-zinc-100 rounded-xl border border-zinc-300 shadow-sm p-6 md:p-8 animate-in fade-in slide-in-from-bottom-4">
+                    <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2"><ArrowRightLeft className="text-emerald-800" /> Nouveau virement</h2>
+                    {status.message && <div className={`p-4 mb-6 rounded-lg text-sm border ${status.type === 'success' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-600 border-red-200'}`}>{status.message}</div>}
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div><label className="block text-sm font-semibold mb-1 text-slate-600">Bénéficiaire</label><input type="text" className="w-full p-2.5 bg-zinc-200 border border-zinc-300 rounded-lg outline-none" placeholder="Nom" required value={formData.name} onChange={e=>setFormData({...formData, name: e.target.value})} disabled={loading} /></div>
+                        <div><label className="block text-sm font-semibold mb-1 text-slate-600">IBAN</label><input type="text" className="w-full p-2.5 bg-zinc-200 border border-zinc-300 rounded-lg outline-none" placeholder="FR76 ..." required value={formData.iban} onChange={e=>setFormData({...formData, iban: e.target.value})} disabled={loading} /></div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div><label className="block text-sm font-semibold mb-1 text-slate-600">Montant (€)</label><input type="number" className="w-full p-2.5 bg-zinc-200 border border-zinc-300 rounded-lg outline-none" placeholder="0.00" required value={formData.amount} onChange={e=>setFormData({...formData, amount: e.target.value})} disabled={loading} /></div>
+                            <div><label className="block text-sm font-semibold mb-1 text-slate-600">Description</label><input type="text" className="w-full p-2.5 bg-zinc-200 border border-zinc-300 rounded-lg outline-none" placeholder="Motif" value={formData.desc} onChange={e=>setFormData({...formData, desc: e.target.value})} disabled={loading} /></div>
+                        </div>
+                        <button type="submit" disabled={loading} className="w-full bg-emerald-800 text-white font-bold py-3 rounded-lg flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-70">
+                            {loading ? <><div className="spinner"></div><span>Validation...</span></> : "Valider le virement"}
+                        </button>
+                    </form>
+                </div>
+            );
+        }
+
+        function CardView({ userName }) {
+            const [isMasked, setIsMasked] = React.useState(true);
+            const fullNumber = "4970 1234 5678 9012";
+            const maskedNumber = "•••• •••• •••• 9012";
+            const cvv = "482";
+            const expiry = "12/28";
+
+            return (
+                <div className="bg-zinc-100 rounded-xl border border-zinc-300 shadow-sm p-6 md:p-8 animate-in fade-in zoom-in-95">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2"><CreditCard className="text-emerald-800" /> Ma Carte Premium</h2>
+                        <button 
+                            onClick={() => setIsMasked(!isMasked)} 
+                            className="p-2 bg-zinc-200 rounded-full hover:bg-zinc-300 transition-colors"
+                            title={isMasked ? "Afficher les détails" : "Masquer les détails"}
+                        >
+                            {isMasked ? <Eye className="w-5 h-5 text-slate-600" /> : <EyeOff className="w-5 h-5 text-slate-600" />}
+                        </button>
+                    </div>
+
+                    <div className="w-full max-w-[350px] aspect-[1.586] bg-emerald-900 rounded-xl p-6 text-white relative shadow-xl overflow-hidden mb-8 mx-auto group">
+                        <div className="absolute inset-0 bg-white/5 opacity-10 pointer-events-none"></div>
+                        <div className="flex justify-between items-start mb-10">
+                            <div className="w-12 h-9 bg-yellow-400/90 rounded flex items-center justify-center">
+                                <div className="w-8 h-6 border border-yellow-800/20 rounded-sm"></div>
+                            </div>
+                            <div className="flex flex-col items-end">
+                                <span className="text-xs font-bold tracking-tighter italic">BARCLAYS</span>
+                                <Bitcoin className="w-6 h-6 opacity-40 mt-1" />
+                            </div>
+                        </div>
+                        
+                        <div className="text-xl font-mono tracking-widest mb-6 transition-all duration-300">
+                            {isMasked ? maskedNumber : fullNumber}
+                        </div>
+                        
+                        <div className="flex justify-between items-end">
+                            <div className="max-w-[200px]">
+                                <p className="text-[9px] uppercase opacity-60 tracking-wider mb-0.5">Titulaire du compte</p>
+                                <p className="text-sm font-medium uppercase truncate">{userName}</p>
+                            </div>
+                            <div className="flex gap-4">
+                                <div className="text-right">
+                                    <p className="text-[9px] uppercase opacity-60">Expire</p>
+                                    <p className="text-sm font-mono">{expiry}</p>
+                                </div>
+                                <div className="text-right">
+                                    <p className="text-[9px] uppercase opacity-60">CVV</p>
+                                    <p className="text-sm font-mono">{isMasked ? "•••" : cvv}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <div className="p-4 bg-zinc-200 rounded-xl flex justify-between items-center">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-zinc-300 rounded-lg"><Shield className="w-4 h-4 text-emerald-800" /></div>
+                                <span className="text-sm font-medium">Protection achats</span>
+                            </div>
+                            <span className="text-xs text-green-600 font-bold uppercase">Active</span>
+                        </div>
+                        <div className="p-4 bg-zinc-200 rounded-xl flex justify-between items-center">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-zinc-300 rounded-lg"><TrendingUp className="w-4 h-4 text-emerald-800" /></div>
+                                <span className="text-sm font-medium">Plafond hebdomadaire</span>
+                            </div>
+                            <span className="text-sm font-bold">5 000,00 €</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function LoanView() {
+            return (
+                <div className="bg-zinc-100 rounded-xl border border-zinc-300 shadow-sm p-6 md:p-8 animate-in fade-in zoom-in-95">
+                    <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2"><TrendingUp className="text-emerald-800" /> Services de Prêt</h2>
+                    <p className="text-sm text-slate-500 mb-8">Financez vos projets personnels ou immobiliers avec nos solutions de financement à taux préférentiels.</p>
+                    
+                    <div className="grid gap-4">
+                        <div className="p-5 bg-zinc-200 border border-zinc-300 rounded-xl hover:border-emerald-800 transition-colors cursor-pointer group">
+                            <div className="flex justify-between items-start mb-2">
+                                <h3 className="font-bold text-slate-800">Prêt Immobilier Premium</h3>
+                                <span className="text-xs bg-emerald-800 text-white px-2 py-0.5 rounded">Taux 1.85%</span>
+                            </div>
+                            <p className="text-xs text-slate-600 mb-4">Pour l'acquisition de votre résidence principale ou investissement locatif.</p>
+                            <button className="text-xs font-bold text-emerald-800 group-hover:underline">Simuler ce prêt →</button>
+                        </div>
+                        
+                        <div className="p-5 bg-zinc-200 border border-zinc-300 rounded-xl hover:border-emerald-800 transition-colors cursor-pointer group">
+                            <div className="flex justify-between items-start mb-2">
+                                <h3 className="font-bold text-slate-800">Prêt Personnel Immédiat</h3>
+                                <span className="text-xs bg-zinc-400 text-white px-2 py-0.5 rounded">Jusqu'à 75k€</span>
+                            </div>
+                            <p className="text-xs text-slate-600 mb-4">Financement sans justificatif d'utilisation pour vos besoins de trésorerie.</p>
+                            <button className="text-xs font-bold text-emerald-800 group-hover:underline">Simuler ce prêt →</button>
+                        </div>
+
+                        <div className="p-5 bg-emerald-800 text-white rounded-xl shadow-lg shadow-emerald-900/20">
+                            <h3 className="font-bold mb-1">Prêt Spécial Succession</h3>
+                            <p className="text-xs opacity-80 mb-4">Avance de trésorerie sur vos actifs numériques centralisés.</p>
+                            <button className="w-full py-2 bg-white text-emerald-800 rounded-lg text-sm font-bold hover:bg-zinc-100">Demander une étude</button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function SettingsView() {
+            return (
+                <div className="bg-zinc-100 rounded-xl border border-zinc-300 shadow-sm p-6 md:p-8 animate-in fade-in zoom-in-95">
+                    <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2"><SettingsIcon className="text-emerald-800" /> Réglages & Sécurité</h2>
+                    
+                    <div className="space-y-6">
+                        <div>
+                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Sécurité du compte</h3>
+                            <div className="space-y-3">
+                                <div className="p-4 bg-zinc-200 rounded-xl flex justify-between items-center">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-2 bg-zinc-300 rounded-lg"><Shield className="w-4 h-4 text-emerald-800" /></div>
+                                        <span className="text-sm font-medium">Authentification forte</span>
+                                    </div>
+                                    <div className="w-10 h-5 bg-emerald-600 rounded-full relative"><div className="absolute right-0.5 top-0.5 w-4 h-4 bg-white rounded-full"></div></div>
+                                </div>
+                                <div className="p-4 bg-zinc-200 rounded-xl flex justify-between items-center cursor-pointer hover:bg-zinc-300">
+                                    <span className="text-sm font-medium">Modifier mon mot de passe</span>
+                                    <ArrowRightLeft className="w-4 h-4 text-slate-400" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Préférences</h3>
+                            <div className="space-y-3">
+                                <div className="p-4 bg-zinc-200 rounded-xl flex justify-between items-center">
+                                    <span className="text-sm font-medium">Notifications SMS / Email</span>
+                                    <div className="w-10 h-5 bg-emerald-600 rounded-full relative"><div className="absolute right-0.5 top-0.5 w-4 h-4 bg-white rounded-full"></div></div>
+                                </div>
+                                <div className="p-4 bg-zinc-200 rounded-xl">
+                                    <label className="block text-[10px] text-slate-500 uppercase font-bold mb-2">Langue de l'interface</label>
+                                    <select className="w-full p-2.5 bg-zinc-100 border border-zinc-300 rounded-lg outline-none text-sm">
+                                        <option>Français (FR)</option>
+                                        <option>English (UK)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="pt-4 border-t border-zinc-300">
+                            <button className="w-full py-3 border border-red-200 text-red-600 rounded-lg text-sm font-bold hover:bg-red-50 transition-colors">
+                                Supprimer mon accès mobile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function LoginPage({ onLoginSuccess, correctLogin, bankName }) {
+            const [loginId, setLoginId] = React.useState('');
+            const [password, setPassword] = React.useState('');
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (loginId === correctLogin.loginId && password === correctLogin.password) onLoginSuccess();
+                else alert("Identifiants incorrects.");
+            };
+            return (
+                <div className="flex items-center justify-center min-h-screen bg-zinc-300 p-4">
+                    <div className="w-full max-w-md bg-zinc-100 rounded-xl shadow-2xl border border-zinc-200 overflow-hidden">
+                        <div className="bg-emerald-800 p-6 text-center">
+                            <Landmark className="text-white w-8 h-8 mx-auto mb-2" />
+                            <h1 className="text-2xl font-bold text-white tracking-wider">{bankName}</h1>
+                        </div>
+                        <div className="p-8">
+                            <form onSubmit={handleSubmit} className="space-y-6">
+                                <input type="text" value={loginId} onChange={(e) => setLoginId(e.target.value)} className="w-full px-4 py-3 rounded-lg border border-zinc-300 bg-zinc-200 outline-none focus:border-emerald-800" placeholder="Identifiant" required />
+                                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-4 py-3 rounded-lg border border-zinc-300 bg-zinc-200 outline-none focus:border-emerald-800" placeholder="Mot de passe" required />
+                                <button type="submit" className="w-full bg-emerald-800 text-white font-semibold py-3 rounded-lg hover:bg-emerald-900 transition-colors">Se connecter</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function App() {
+            const [isLoggedIn, setIsLoggedIn] = React.useState(false);
+            const [currentView, setCurrentView] = React.useState('dashboard');
+            const [showNotification, setShowNotification] = React.useState(false);
+            const [showContactModal, setShowContactModal] = React.useState(false);
+            const [showBalance, setShowBalance] = React.useState(true);
+            
+            const [balance, setBalance] = React.useState(() => {
+                const saved = localStorage.getItem('barclays_balance_jean');
+                return saved ? parseFloat(saved) : INITIAL_DATA.initialBalance;
+            });
+
+            const [transactions, setTransactions] = React.useState(() => {
+                const saved = localStorage.getItem('barclays_transactions_jean');
+                try { return saved ? JSON.parse(saved) : INITIAL_DATA.initialTransactions; } catch (e) { return INITIAL_DATA.initialTransactions; }
+            });
+
+            React.useEffect(() => {
+                localStorage.setItem('barclays_balance_jean', balance.toString());
+                localStorage.setItem('barclays_transactions_jean', JSON.stringify(transactions));
+            }, [balance, transactions]);
+
+            if (!isLoggedIn) return <LoginPage onLoginSuccess={() => setIsLoggedIn(true)} correctLogin={INITIAL_DATA.user} bankName={INITIAL_DATA.bankName} />;
+
+            return (
+                <div className="flex flex-col h-screen min-h-screen bg-zinc-300 font-sans text-slate-700">
+                    <Header userName={INITIAL_DATA.user.name} bankName={INITIAL_DATA.bankName} onLogout={() => setIsLoggedIn(false)} onToggleNotification={() => setShowNotification(!showNotification)} notificationActive={showNotification} />
+                    {showNotification && (
+                        <div className="absolute top-16 right-4 md:right-6 z-30 w-full max-w-sm animate-in fade-in">
+                            <div className="bg-zinc-100 rounded-xl shadow-xl border border-zinc-200 overflow-hidden">
+                                <div className="bg-emerald-800 text-white p-4 flex justify-between items-center"><h3 className="font-bold">Information</h3><button onClick={() => setShowNotification(false)}><X className="w-4 h-4" /></button></div>
+                                <div className="p-4 text-sm whitespace-pre-line">{INITIAL_DATA.notificationMessage}</div>
+                            </div>
+                        </div>
+                    )}
+                    <ContactManagerModal isOpen={showContactModal} onClose={() => setShowContactModal(false)} email={INITIAL_DATA.contactDetails.email} phone={INITIAL_DATA.contactDetails.phone} />
+                    <div className="flex flex-1 overflow-hidden relative">
+                        <Navigation currentView={currentView} setCurrentView={setCurrentView} />
+                        <main className="main-content flex flex-col flex-1 overflow-y-auto p-4 md:p-8">
+                            <div className="max-w-4xl mx-auto flex-1 w-full">
+                                {currentView === 'dashboard' && <DashboardView balance={balance} transactions={transactions} onShowContactModal={() => setShowContactModal(true)} showBalance={showBalance} toggleBalanceVisibility={() => setShowBalance(!showBalance)} userName={INITIAL_DATA.user.name} isCryptoMode={false} />}
+                                {currentView === 'crypto' && <DashboardView balance={balance} transactions={transactions} onShowContactModal={() => setShowContactModal(true)} showBalance={showBalance} toggleBalanceVisibility={() => setShowBalance(!showBalance)} userName={INITIAL_DATA.user.name} isCryptoMode={true} />}
+                                {currentView === 'transfer' && <TransferView />}
+                                {currentView === 'card' && <CardView userName={INITIAL_DATA.user.name} />}
+                                {currentView === 'loan' && <LoanView />}
+                                {currentView === 'settings' && <SettingsView />}
+                            </div>
+                            <div className="mt-auto py-10 text-center w-full">
+                                <p className="text-xs text-zinc-500 uppercase tracking-widest font-bold">Londres</p>
+                            </div>
+                        </main>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
